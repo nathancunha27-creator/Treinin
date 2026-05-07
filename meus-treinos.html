@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Meus Treinos"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<title>Meus Treinos — ABCDE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1e1e1e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0ede8;
+  --muted: #888882;
+  --hint: #4a4a46;
+  --accent: #c8f060;
+  --accent-dim: rgba(200,240,96,0.12);
+  --accent-text: #0a0a0a;
+  --blue: #60a8f0;
+  --blue-dim: rgba(96,168,240,0.12);
+  --orange: #f0a060;
+  --orange-dim: rgba(240,160,96,0.12);
+  --red: #f06060;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5}
+body{min-height:100vh;padding-bottom:calc(80px + var(--safe-bot))}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:var(--bg);padding:calc(var(--safe-top) + 12px) 20px 0;border-bottom:1px solid var(--border)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px}
+.nav-title{font-size:17px;font-weight:500;letter-spacing:-0.02em}
+.nav-streak{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-family:var(--mono)}
+.streak-dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;padding:10px 20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;font-size:13px;font-weight:400;font-family:var(--font);cursor:pointer;color:var(--muted);transition:all .2s;position:relative}
+.tab.active{background:var(--accent);color:var(--accent-text);border-color:transparent;font-weight:500}
+.tab .count{position:absolute;top:-4px;right:-4px;background:var(--orange);color:#0a0a0a;font-size:10px;font-weight:500;font-family:var(--mono);min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.tab .count.hidden{display:none}
+
+/* MAIN */
+.main{padding:16px 16px 0}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.stat{background:var(--bg2);border-radius:var(--radius-sm);padding:12px;border:1px solid var(--border)}
+.stat-val{font-size:22px;font-weight:500;font-family:var(--mono);color:var(--accent);letter-spacing:-0.02em}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:14px}
+.prog-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.prog-bar{height:2px;background:var(--bg3);border-radius:1px}
+.prog-fill{height:100%;background:var(--accent);border-radius:1px;transition:width .4s ease}
+
+/* SECTION */
+.section-title{font-size:11px;font-weight:500;color:var(--hint);letter-spacing:.08em;text-transform:uppercase;margin:20px 0 8px;padding:0 4px}
+
+/* BISET */
+.biset-wrap{border:1px solid var(--blue-dim);border-left:2px solid var(--blue);border-radius:var(--radius);padding:10px;margin-bottom:8px;background:rgba(96,168,240,0.04)}
+.biset-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.biset-tag{font-size:11px;background:var(--blue-dim);color:var(--blue);padding:3px 8px;border-radius:10px;font-weight:500;font-family:var(--mono)}
+.biset-note{font-size:12px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;cursor:pointer;transition:border-color .2s,background .2s;user-select:none}
+.card:active{background:var(--bg3)}
+.card.expanded{border-color:var(--border2)}
+.card.done{opacity:.45}
+.card-row{display:flex;align-items:flex-start;gap:12px}
+.card-num{font-size:11px;font-family:var(--mono);color:var(--hint);min-width:20px;padding-top:2px}
+.card-body{flex:1;min-width:0}
+.card-name{font-size:15px;font-weight:400;color:var(--text);line-height:1.3}
+.card.done .card-name{text-decoration:line-through}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.badge{font-size:11px;font-family:var(--mono);padding:3px 8px;border-radius:6px}
+.b-s{background:rgba(200,240,96,0.1);color:var(--accent)}
+.b-r{background:rgba(255,255,255,0.05);color:var(--muted)}
+.b-rest{background:var(--orange-dim);color:var(--orange)}
+.b-fail{background:rgba(240,96,96,0.1);color:var(--red)}
+.chevron{font-size:18px;color:var(--hint);transition:transform .2s;margin-top:-1px}
+.chevron.open{transform:rotate(90deg)}
+
+/* DETAIL */
+.detail{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.detail.show{display:block}
+.vid-box{background:var(--bg3);border-radius:var(--radius-sm);height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--border2);cursor:pointer;margin-bottom:10px}
+.vid-play{width:38px;height:38px;border-radius:50%;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center}
+.vid-tri{width:0;height:0;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent var(--muted);margin-left:2px}
+.vid-lbl{font-size:12px;color:var(--hint)}
+.vid-frame{border-radius:var(--radius-sm);overflow:hidden;height:120px;background:#000;margin-bottom:10px}
+.vid-frame iframe{width:100%;height:100%;border:none}
+.vid-input-row{display:flex;gap:6px;margin-bottom:10px}
+.vid-input-row input{flex:1;font-size:13px;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--bg3);color:var(--text);font-family:var(--font)}
+.vid-input-row input::placeholder{color:var(--hint)}
+.vid-input-row button{font-size:12px;padding:8px 14px;border-radius:var(--radius-sm);background:var(--bg3);color:var(--text);border:1px solid var(--border2);cursor:pointer;font-family:var(--font)}
+.notes-text{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+.done-row{display:flex;justify-content:flex-end}
+.done-btn{font-size:12px;padding:6px 16px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all .2s}
+.done-btn.active{background:var(--accent);color:var(--accent-text);border-color:transparent}
+
+/* FINISH BTN */
+.finish-wrap{padding:12px 16px 0}
+.finish-btn{width:100%;padding:15px;border-radius:var(--radius);background:var(--accent);color:var(--accent-text);font-size:15px;font-weight:500;font-family:var(--font);border:none;cursor:pointer;transition:opacity .2s}
+.finish-btn:active{opacity:.8}
+.finish-btn.disabled{background:var(--bg3);color:var(--hint);cursor:default}
+
+/* HISTORY MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-height:70vh;overflow:hidden;border-top:1px solid var(--border2)}
+.modal-drag{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 16px}
+.modal-title{font-size:16px;font-weight:500;padding:0 20px 14px;border-bottom:1px solid var(--border)}
+.modal-body{overflow-y:auto;max-height:calc(70vh - 80px);padding:16px 20px}
+.history-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.history-item:last-child{border-bottom:none}
+.history-date{font-size:13px;color:var(--text)}
+.history-badge{font-size:11px;font-family:var(--mono);background:var(--accent-dim);color:var(--accent);padding:3px 8px;border-radius:6px}
+.history-empty{font-size:14px;color:var(--hint);text-align:center;padding:24px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(90px + var(--safe-bot));left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--accent-text);font-size:13px;font-weight:500;font-family:var(--font);padding:10px 20px;border-radius:20px;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:300}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-title">Sistema ABCDE</span>
+    <div class="nav-streak" id="streak-display">
+      <div class="streak-dot"></div>
+      <span id="streak-txt">0 treinos</span>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</nav>
+
+<div class="main">
+  <div class="stats-bar" id="stats-bar"></div>
+  <div class="prog-wrap">
+    <div class="prog-row"><span id="prog-label">Progresso do treino</span><span id="prog-pct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<div class="finish-wrap">
+  <button class="finish-btn disabled" id="finish-btn" onclick="finishWorkout()">Concluir treino</button>
+</div>
+
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-drag"></div>
+    <div class="modal-title" id="modal-title">Histórico</div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TREINOS = {
+  A:{label:'A · Peito',sections:[
+    {title:'Peito',items:[
+      {id:'a1',num:'01',name:'Flexão de braços',series:'2',reps:'até falha',rest:null,falha:true,notes:'2 séries até fadiga total — aquecimento e ativação do peitoral.',video:''},
+      {id:'a_bs1',biset:true,num:'02+03',restBiset:'1min 30s após cada par',exercises:[
+        {id:'a2',name:'Supino reto com halteres',series:'3',reps:'12–15',notes:'Executar supino reto, sem descanso passar para o inclinado. Montar os halteres próximos ao banco.',video:''},
+        {id:'a3',name:'Supino inclinado com barra',series:'3',reps:'12–15',notes:'Executar logo após o supino reto, sem descanso.',video:''},
+      ]},
+      {id:'a4',num:'04',name:'Crucifixo halteres banco inclinado',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'a_bs2',biset:true,num:'05+06',restBiset:'1min 30s após cada par',exercises:[
+        {id:'a5',name:'Peck deck',series:'3',reps:'12–15',notes:'Sem descanso, ir direto para o pullover.',video:''},
+        {id:'a6',name:'Pullover',series:'3',reps:'12–15',notes:'Executar logo após o peck deck.',video:'https://www.youtube.com/watch?v=JIXftJwrZrw'},
+      ]},
+    ]},
+    {title:'Abdômen',items:[
+      {id:'abs1',num:'01',name:'Abs reto com anilha no peito',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'Descanso de apenas 30 segundos entre séries.',video:''},
+      {id:'abs2',num:'02',name:'Levantamento de pernas inferior',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'No banco ou aparelho específico. Descanso 30s.',video:''},
+      {id:'abs3',num:'03',name:'Máquina abdominal / crossover corda',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'Peso máximo. Descanso 30s.',video:''},
+    ]},
+  ]},
+  B:{label:'B · Pernas',sections:[
+    {title:'Quadríceps e glúteo',items:[
+      {id:'b1',num:'01',name:'Agachamento na Smith',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'b2',num:'02',name:'Agachamento hack',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'b_bs1',biset:true,num:'03+04',restBiset:'1min 30s após cada par',exercises:[
+        {id:'b3',name:'Leg press',series:'4',reps:'12–15',notes:'Sem descanso, ir para o agachamento sumô.',video:''},
+        {id:'b4',name:'Agachamento sumô com halteres',series:'4',reps:'12–15',notes:'Executar logo após o leg press.',video:''},
+      ]},
+      {id:'b_bs2',biset:true,num:'05+06',restBiset:'1min 30s após cada par',exercises:[
+        {id:'b5',name:'Cadeira extensora',series:'3',reps:'12–15',notes:'Sem descanso, ir para a mesa flexora.',video:''},
+        {id:'b6',name:'Mesa flexora',series:'3',reps:'12–15',notes:'Executar logo após a cadeira extensora.',video:''},
+      ]},
+    ]},
+    {title:'Panturrilha',items:[
+      {id:'bp1',num:'01',name:'Panturrilha sentado / banco',series:'4',reps:'até falha',rest:'1min 30s',falha:true,notes:'Carga moderada até a falha total.',video:''},
+      {id:'bp2',num:'02',name:'Panturrilha em pé — máquina',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:'https://www.youtube.com/watch?v=QpZ4IgnxajE'},
+    ]},
+  ]},
+  C:{label:'C · Braços',sections:[
+    {title:'Bíceps',items:[
+      {id:'c1',num:'01',name:'Rosca direta barra W',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'c2',num:'02',name:'Rosca alternada com halteres',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'c_bs1',biset:true,num:'03+04',restBiset:'1min 30s após cada par',exercises:[
+        {id:'c3',name:'Martelo com halteres',series:'4',reps:'12–15',notes:'Sem descanso, ir para a rosca concentrada.',video:''},
+        {id:'c4',name:'Rosca concentrada',series:'4',reps:'12–15',notes:'Executar logo após o martelo.',video:''},
+      ]},
+    ]},
+    {title:'Tríceps',items:[
+      {id:'ct1',num:'01',name:'Testa com barra',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'ct2',num:'02',name:'Pulley — pegada invertida',series:'4',reps:'10–12',rest:'1min 30s',notes:'Palmas voltadas para cima.',video:''},
+      {id:'ct_bs1',biset:true,num:'03+04',restBiset:'1min 30s após cada par',exercises:[
+        {id:'ct3',name:'Corda no pulley',series:'4',reps:'12–15',notes:'Sem descanso, ir para o francês.',video:''},
+        {id:'ct4',name:'Francês',series:'4',reps:'12–15',notes:'Executar logo após a corda.',video:''},
+      ]},
+    ]},
+  ]},
+  D:{label:'D · Ombros',sections:[
+    {title:'Ombros',items:[
+      {id:'d1',num:'01',name:'Desenvolvimento na Smith por trás',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'d_bs1',biset:true,num:'02+03',restBiset:'1min 30s após cada par',exercises:[
+        {id:'d2',name:'Desenvolvimento Arnold com halteres',series:'4',reps:'10–12',notes:'Pela frente. Sem descanso, ir para a elevação lateral.',video:''},
+        {id:'d3',name:'Elevação lateral no cabo do cross',series:'4',reps:'10–12',notes:'Executar logo após o Arnold.',video:''},
+      ]},
+      {id:'d4',num:'04',name:'Posterior de ombro no peck deck',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'d5',num:'05',name:'Remada alta',series:'3',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+    ]},
+    {title:'Trapézio',items:[
+      {id:'dt1',num:'01',name:'Encolhimento com barra pela frente',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'dt2',num:'02',name:'Encolhimento com halteres',series:'3',reps:'até falha',rest:'1min 30s',falha:true,notes:'Carga moderada para falha total.',video:''},
+    ]},
+    {title:'Abdômen',items:[
+      {id:'dabs1',num:'01',name:'Abs reto com anilha no peito',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'Descanso 30s.',video:''},
+      {id:'dabs2',num:'02',name:'Levantamento de pernas inferior',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'Descanso 30s.',video:''},
+      {id:'dabs3',num:'03',name:'Máquina abdominal / crossover corda',series:'4',reps:'até falhar',rest:'30s',falha:true,notes:'Peso máximo. Descanso 30s.',video:''},
+    ]},
+  ]},
+  E:{label:'E · Costas',sections:[
+    {title:'Costas',items:[
+      {id:'e1',num:'01',name:'Barra fixa',series:'3',reps:'até falha',rest:'1min 30s',falha:true,notes:'3 séries até falha total.',video:''},
+      {id:'e2',num:'02',name:'Puxador frente — pegada bem aberta',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'e3',num:'03',name:'Remada curvada com barra',series:'4',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'e4',num:'04',name:'Remada baixa',series:'5',reps:'10–12',rest:'1min 30s',notes:'',video:''},
+      {id:'e5',num:'05',name:'Remada unilateral (serrote)',series:'3',reps:'10–12',rest:'1min 30s',notes:'Com halter ou dumbell.',video:''},
+    ]},
+  ]},
+};
+
+let activeTab='A';
+let state={done:{},expanded:{},videos:{}};
+
+function loadState(){
+  try{const s=localStorage.getItem('treino-state');if(s)state=JSON.parse(s);}catch(e){}
+}
+function saveState(){
+  try{localStorage.setItem('treino-state',JSON.stringify(state));}catch(e){}
+}
+function getHistory(){
+  try{return JSON.parse(localStorage.getItem('treino-history')||'[]');}catch(e){return[];}
+}
+function saveHistory(h){
+  try{localStorage.setItem('treino-history',JSON.stringify(h));}catch(e){}
+}
+function getVideos(){
+  try{return JSON.parse(localStorage.getItem('treino-videos')||'{}');}catch(e){return{};}
+}
+function saveVideos(v){
+  try{localStorage.setItem('treino-videos',JSON.stringify(v));}catch(e){}
+}
+
+function allIds(tab){
+  const ids=[];
+  TREINOS[tab].sections.forEach(s=>s.items.forEach(it=>{
+    if(it.biset)it.exercises.forEach(e=>ids.push(e.id));
+    else ids.push(it.id);
+  }));
+  return ids;
+}
+
+function getTabCount(tab){
+  return getHistory().filter(h=>h.tab===tab).length;
+}
+
+function getTotalCount(){
+  return getHistory().length;
+}
+
+function ytId(url){
+  const m=(url||'').match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function updateProgress(){
+  const ids=allIds(activeTab);
+  const n=ids.filter(id=>state.done[id]).length;
+  const pct=ids.length?Math.round(n/ids.length*100):0;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-label').textContent=n+' de '+ids.length+' exercícios';
+  const btn=document.getElementById('finish-btn');
+  if(pct===100){btn.classList.remove('disabled');btn.textContent='Concluir treino ✓';}
+  else{btn.classList.add('disabled');btn.textContent='Concluir treino';}
+}
+
+function updateStats(){
+  const history=getHistory();
+  const total=history.length;
+  const thisWeek=history.filter(h=>{
+    const d=new Date(h.date);
+    const now=new Date();
+    const weekAgo=new Date(now.getTime()-7*24*60*60*1000);
+    return d>=weekAgo;
+  }).length;
+  const tabCount=getTabCount(activeTab);
+  document.getElementById('stats-bar').innerHTML=`
+    <div class="stat"><div class="stat-val">${total}</div><div class="stat-label">total</div></div>
+    <div class="stat"><div class="stat-val">${thisWeek}</div><div class="stat-label">essa semana</div></div>
+    <div class="stat" style="cursor:pointer" onclick="showHistory('${activeTab}')"><div class="stat-val">${tabCount}</div><div class="stat-label">treino ${activeTab}</div></div>
+  `;
+  document.getElementById('streak-txt').textContent=total+' treino'+(total!==1?'s':'');
+}
+
+function finishWorkout(){
+  const btn=document.getElementById('finish-btn');
+  if(btn.classList.contains('disabled'))return;
+  const history=getHistory();
+  history.unshift({tab:activeTab,date:new Date().toISOString(),label:TREINOS[activeTab].label});
+  saveHistory(history);
+  state.done={};
+  saveState();
+  updateStats();
+  renderTabs();
+  render();
+  showToast('Treino '+activeTab+' concluído! 💪');
+}
+
+function toggleDone(id,e){
+  e.stopPropagation();
+  state.done[id]=!state.done[id];
+  saveState();
+  render();
+}
+
+function toggleExpand(id){
+  state.expanded[id]=!state.expanded[id];
+  saveState();
+  render();
+}
+
+function saveVideo(id){
+  const inp=document.getElementById('vi-'+id);
+  if(!inp)return;
+  const videos=getVideos();
+  videos[id]=inp.value.trim();
+  saveVideos(videos);
+  render();
+  state.expanded[id]=true;
+}
+
+function renderCard(it,inBiset){
+  const isDone=!!state.done[it.id];
+  const isExp=!!state.expanded[it.id];
+  const videos=getVideos();
+  const vid=videos[it.id]!==undefined?videos[it.id]:(it.video||'');
+  const ytid=ytId(vid);
+  const videoBlock=ytid
+    ?`<div class="vid-frame"><iframe src="https://www.youtube.com/embed/${ytid}" allowfullscreen loading="lazy"></iframe></div>`
+    :`<div class="vid-box" onclick="document.getElementById('vi-${it.id}').focus()"><div class="vid-play"><div class="vid-tri"></div></div><span class="vid-lbl">adicionar vídeo</span></div>`;
+  const notesBlock=it.notes?`<p class="notes-text">${it.notes}</p>`:'';
+  return `<div class="card${isDone?' done':''}${isExp?' expanded':''}" onclick="toggleExpand('${it.id}')">
+    <div class="card-row">
+      <span class="card-num">${it.num||''}</span>
+      <div class="card-body">
+        <div class="card-name">${it.name}</div>
+        <div class="badges">
+          <span class="badge b-s">${it.series}×</span>
+          <span class="badge b-r">${it.reps}</span>
+          ${it.rest?`<span class="badge b-rest">${it.rest}</span>`:''}
+          ${it.falha?`<span class="badge b-fail">até falha</span>`:''}
+        </div>
+      </div>
+      <span class="chevron${isExp?' open':''}">›</span>
+    </div>
+    <div class="detail${isExp?' show':''}">
+      ${videoBlock}
+      <div class="vid-input-row">
+        <input id="vi-${it.id}" placeholder="link do YouTube" value="${vid}" onclick="event.stopPropagation()"/>
+        <button onclick="event.stopPropagation();saveVideo('${it.id}')">salvar</button>
+      </div>
+      ${notesBlock}
+      <div class="done-row">
+        <button class="done-btn${isDone?' active':''}" onclick="toggleDone('${it.id}',event)">${isDone?'✓ feito':'marcar como feito'}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderBiset(it){
+  return `<div class="biset-wrap">
+    <div class="biset-header"><span class="biset-tag">bi-set</span></div>
+    ${it.exercises.map(e=>renderCard(e,true)).join('')}
+    <div class="biset-note">descanso: ${it.restBiset}</div>
+  </div>`;
+}
+
+function render(){
+  const t=TREINOS[activeTab];
+  let html='';
+  t.sections.forEach(s=>{
+    html+=`<div class="section-title">${s.title}</div>`;
+    s.items.forEach(it=>{html+=it.biset?renderBiset(it):renderCard(it,false);});
+  });
+  document.getElementById('content').innerHTML=html;
+  updateProgress();
+  updateStats();
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=Object.keys(TREINOS).map(k=>{
+    const cnt=getTabCount(k);
+    return `<button class="tab${k===activeTab?' active':''}" onclick="switchTab('${k}')">
+      ${TREINOS[k].label}
+      <span class="count${cnt===0?' hidden':''}">${cnt}</span>
+    </button>`;
+  }).join('');
+}
+
+function switchTab(k){
+  activeTab=k;
+  renderTabs();
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showHistory(tab){
+  const history=getHistory().filter(h=>h.tab===tab);
+  const title=document.getElementById('modal-title');
+  const body=document.getElementById('modal-body');
+  title.textContent='Histórico — Treino '+tab;
+  if(!history.length){
+    body.innerHTML='<div class="history-empty">Nenhum treino concluído ainda</div>';
+  } else {
+    body.innerHTML=history.map((h,i)=>{
+      const d=new Date(h.date);
+      const fmt=d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+      return `<div class="history-item"><span class="history-date">${fmt}</span><span class="history-badge">#${history.length-i}</span></div>`;
+    }).join('');
+  }
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal'))document.getElementById('modal').classList.remove('show');
+}
+
+loadState();
+renderTabs();
+render();
+</script>
+</body>
+</html>
